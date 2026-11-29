@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestReverseProxyHappyPath(t *testing.T) {
@@ -200,5 +201,39 @@ func TestBadGateway(t *testing.T) {
 
 	if statusCode != http.StatusBadGateway {
 		t.Errorf("Expected status %d, received %d", http.StatusBadGateway, statusCode)
+	}
+}
+
+func TestGatewayTimeout(t *testing.T) {
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	transport.ResponseHeaderTimeout = 50 * time.Millisecond
+
+	rp := New(transport)
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		timer := time.NewTimer(1 * time.Second)
+		select {
+		case <-timer.C:
+			w.WriteHeader(http.StatusOK)
+			io.WriteString(w, "OK")
+		case <-r.Context().Done():
+		}
+	}))
+	defer ts.Close()
+
+	target, _ := url.Parse(ts.URL)
+
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	rec := httptest.NewRecorder()
+
+	statusCode, err := rp.Forward(rec, req, target)
+	res := rec.Result()
+	defer res.Body.Close()
+
+	if err == nil {
+		t.Error("Forward() was expected to return an error")
+	}
+
+	if statusCode != http.StatusGatewayTimeout {
+		t.Errorf("Expected status code %d, received %d", http.StatusGatewayTimeout, statusCode)
 	}
 }

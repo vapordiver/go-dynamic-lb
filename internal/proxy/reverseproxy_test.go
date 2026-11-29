@@ -124,7 +124,7 @@ func TestHopByHop(t *testing.T) {
 	}
 
 	if statusCode != http.StatusOK {
-		t.Errorf("Expected status %d, received %d", http.StatusCreated, res.StatusCode)
+		t.Errorf("Expected status %d, received %d", http.StatusOK, res.StatusCode)
 	}
 
 	if gotKeepAlive != "" {

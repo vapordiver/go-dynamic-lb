@@ -169,10 +169,10 @@ func TestBackendHeaders(t *testing.T) {
 		t.Errorf("Expected status %d, received %d", http.StatusOK, statusCode)
 	}
 
-	expectedAmountCookies := 2
-	amountCookies := len(rec.Header().Values("Set-Cookie"))
-	if amountCookies != expectedAmountCookies {
-		t.Errorf("Expected %d Set-Cookie headers, received %d", expectedAmountCookies, amountCookies)
+	expectedCookies := []string{"first", "second"}
+	amountCookies := rec.Header().Values("Set-Cookie")
+	if !slices.Equal(amountCookies, expectedCookies) {
+		t.Errorf("Expected Set-Cookie headers %q, received %q", expectedCookies, amountCookies)
 	}
 }
 

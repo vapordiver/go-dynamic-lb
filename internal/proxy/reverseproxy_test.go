@@ -174,3 +174,31 @@ func TestBackendHeaders(t *testing.T) {
 		t.Errorf("Expected %d Set-Cookie headers, received %d", amountCookies, expectedAmountCookies)
 	}
 }
+
+func TestBadGateway(t *testing.T) {
+	rp := NewDefault()
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		io.WriteString(w, "OK")
+	}))
+	defer ts.Close()
+
+	target, _ := url.Parse(ts.URL)
+
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	rec := httptest.NewRecorder()
+
+	ts.Close()
+
+	statusCode, err := rp.Forward(rec, req, target)
+	res := rec.Result()
+	defer res.Body.Close()
+
+	if err == nil {
+		t.Error("Forward() was expected to return an error")
+	}
+
+	if statusCode != http.StatusBadGateway {
+		t.Errorf("Expected status %d, received %d", http.StatusBadGateway, statusCode)
+	}
+}

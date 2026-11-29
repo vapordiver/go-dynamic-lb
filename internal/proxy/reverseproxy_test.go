@@ -199,8 +199,8 @@ func TestBadGateway(t *testing.T) {
 		t.Error("Forward() was expected to return an error")
 	}
 
-	if statusCode != http.StatusBadGateway {
-		t.Errorf("Expected status %d, received %d", http.StatusBadGateway, statusCode)
+	if statusCode != http.StatusBadGateway || res.StatusCode != http.StatusBadGateway {
+		t.Errorf("Expected status %d, received from Forward() %d, received from response %d", http.StatusBadGateway, statusCode, res.StatusCode)
 	}
 }
 
@@ -233,7 +233,7 @@ func TestGatewayTimeout(t *testing.T) {
 		t.Error("Forward() was expected to return an error")
 	}
 
-	if statusCode != http.StatusGatewayTimeout {
-		t.Errorf("Expected status code %d, received %d", http.StatusGatewayTimeout, statusCode)
+	if statusCode != http.StatusGatewayTimeout || res.StatusCode != http.StatusGatewayTimeout {
+		t.Errorf("Expected status code %d, received from Forward() %d, received from response %d", http.StatusGatewayTimeout, statusCode, res.StatusCode)
 	}
 }

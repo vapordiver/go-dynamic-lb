@@ -139,3 +139,38 @@ func TestHopByHop(t *testing.T) {
 		t.Errorf("Expected X-Custom-Hop header to be removed, received %s", gotCustomHop)
 	}
 }
+
+func TestBackendHeaders(t *testing.T) {
+	rp := NewDefault()
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Add("Set-Cookie", "first")
+		w.Header().Add("Set-Cookie", "second")
+
+		w.WriteHeader(http.StatusOK)
+		io.WriteString(w, "OK")
+	}))
+	defer ts.Close()
+
+	target, _ := url.Parse(ts.URL)
+
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	rec := httptest.NewRecorder()
+
+	statusCode, err := rp.Forward(rec, req, target)
+	res := rec.Result()
+	defer res.Body.Close()
+
+	if err != nil {
+		t.Errorf("Forward() returned an error: %v", err)
+	}
+
+	if statusCode != http.StatusOK {
+		t.Errorf("Expected status %d, received %d", http.StatusOK, res.StatusCode)
+	}
+
+	expectedAmountCookies := 2
+	amountCookies := len(rec.Header().Values("Set-Cookie"))
+	if amountCookies != expectedAmountCookies {
+		t.Errorf("Expected %d Set-Cookie headers, received %d", amountCookies, expectedAmountCookies)
+	}
+}

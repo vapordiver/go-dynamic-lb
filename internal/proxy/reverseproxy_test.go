@@ -86,3 +86,56 @@ func TestReverseProxyHappyPath(t *testing.T) {
 	}
 
 }
+
+func TestHopByHop(t *testing.T) {
+	rp := NewDefault()
+	var (
+		gotKeepAlive  string
+		gotConnection string
+		gotCustomHop  string
+	)
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotKeepAlive = r.Header.Get("Keep-Alive")
+		gotConnection = r.Header.Get("Connection")
+		gotCustomHop = r.Header.Get("X-Custom-Hop")
+
+		w.WriteHeader(http.StatusOK)
+		io.WriteString(w, "OK")
+	}))
+	defer ts.Close()
+
+	target, _ := url.Parse(ts.URL)
+
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	customHopHeader := "testHop"
+
+	req.Header.Set("Connection", "X-Custom-Hop")
+	req.Header.Set("X-Custom-Hop", customHopHeader)
+	req.Header.Set("Keep-Alive", "timeout=5, max=200")
+
+	rec := httptest.NewRecorder()
+
+	statusCode, err := rp.Forward(rec, req, target)
+	res := rec.Result()
+	defer res.Body.Close()
+
+	if err != nil {
+		t.Errorf("Forward() returned an error: %v", err)
+	}
+
+	if statusCode != http.StatusOK {
+		t.Errorf("Expected status %d, received %d", http.StatusCreated, res.StatusCode)
+	}
+
+	if gotKeepAlive != "" {
+		t.Errorf("Expected Keep-Alive header to be removed, received %s", gotKeepAlive)
+	}
+
+	if gotConnection != "" {
+		t.Errorf("Expected Connection header to be removed, received %s", gotConnection)
+	}
+
+	if gotCustomHop != "" {
+		t.Errorf("Expected X-Custom-Hop header to be removed, received %s", gotCustomHop)
+	}
+}

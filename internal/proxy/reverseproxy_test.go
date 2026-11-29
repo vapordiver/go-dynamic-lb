@@ -60,7 +60,7 @@ func TestReverseProxyHappyPath(t *testing.T) {
 	}
 
 	if statusCode != http.StatusCreated {
-		t.Errorf("Expected status %d, received %d", http.StatusCreated, res.StatusCode)
+		t.Errorf("Expected status %d, received %d", http.StatusCreated, statusCode)
 	}
 
 	if gotDelay != delay {
@@ -83,7 +83,7 @@ func TestReverseProxyHappyPath(t *testing.T) {
 
 	expectedBody := "OK"
 	if string(body) != expectedBody {
-		t.Errorf("Expected body %s, received %s", body, expectedBody)
+		t.Errorf("Expected body %s, received %s", expectedBody, body)
 	}
 
 }
@@ -125,7 +125,7 @@ func TestHopByHop(t *testing.T) {
 	}
 
 	if statusCode != http.StatusOK {
-		t.Errorf("Expected status %d, received %d", http.StatusOK, res.StatusCode)
+		t.Errorf("Expected status %d, received %d", http.StatusOK, statusCode)
 	}
 
 	if gotKeepAlive != "" {
@@ -166,13 +166,13 @@ func TestBackendHeaders(t *testing.T) {
 	}
 
 	if statusCode != http.StatusOK {
-		t.Errorf("Expected status %d, received %d", http.StatusOK, res.StatusCode)
+		t.Errorf("Expected status %d, received %d", http.StatusOK, statusCode)
 	}
 
 	expectedAmountCookies := 2
 	amountCookies := len(rec.Header().Values("Set-Cookie"))
 	if amountCookies != expectedAmountCookies {
-		t.Errorf("Expected %d Set-Cookie headers, received %d", amountCookies, expectedAmountCookies)
+		t.Errorf("Expected %d Set-Cookie headers, received %d", expectedAmountCookies, amountCookies)
 	}
 }
 
